@@ -178,8 +178,6 @@ Pantallas clave a prototipar (prototipo navegable en HTML, en desarrollo en VS C
 | Git/GitHub | Control de versiones y wiki | Facilita el trabajo colaborativo y la documentación del proyecto |
 | Figma o draw.io | Mock-ups y diagramas | Herramientas gratuitas y estándar para prototipado y diagramación |
 
-**Por qué se cambió de Java/Spring Boot a NestJS:** el equipo ya usó Java/Spring Boot en otros proyectos del semestre (CampusFlow, gestor-productos); el objetivo con este proyecto es aprender algo nuevo sin arriesgar el avance del curso. NestJS está inspirado directamente en Angular y comparte filosofía con Spring Boot (módulos, controladores, servicios, inyección de dependencias por decoradores), así que los conceptos de arquitectura se transfieren directo, y patrones como Singleton (vía el contenedor de inyección de dependencias), Repository y Factory/Strategy se aplican igual de fácil que en Spring.
-
 ---
 
 ## 5. Interacción con Stakeholders
