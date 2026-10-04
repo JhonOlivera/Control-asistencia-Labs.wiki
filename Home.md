@@ -124,6 +124,7 @@ Pantallas clave a prototipar (prototipo navegable en HTML, en desarrollo en VS C
 - Pantalla de historial de asistencia del estudiante.
 - Pantalla de generación de reportes.
 - Pantalla de justificación de inasistencias (HU07) — pendiente de agregar al prototipo.
+- [Abrir el mock-up navegable](https://jhonolivera.github.io/Control-asistencia-Labs/mockup/)
 ### 4.3 Diagramas
  
 **Diagrama de clases:**
