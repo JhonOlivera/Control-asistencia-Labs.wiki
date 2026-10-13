@@ -1,182 +1,209 @@
-# Avance 1 de Proyecto — Documentación
-## Sistema de Control de Asistencia en los Laboratorios — Universidad de Ibagué
- 
+# Sistema de Control de Asistencia en los Laboratorios — Universidad de Ibagué
+
+**Equipo:** Jhon Edwin Olivera Duarte · Juan Andrés Bejarano Garzón · Sebastián Rodríguez
+**Repositorio:** https://github.com/JhonOlivera/Control-asistencia-Labs
+
+**Otras páginas de esta Wiki:** [Diagrama de clases](Diagrama-de-clases) · [Diagrama de secuencia](Diagrama-de-secuencia) · [Diagrama Entidad-Relación](Diagrama-Entidad-Relación) · [Diagrama de user flow](Diagrama-de-user-flow) · [Mock-ups](Mock-ups) · [Gestión de Riesgos](Gestion-de-Riesgos)
+
 ---
- 
+
 ## 1. Contexto del Trabajo
- 
-Actualmente, el registro de asistencia a las prácticas de laboratorio en la Universidad de Ibagué se realiza de manera manual, mediante listas físicas o planillas de Excel que el docente o el auxiliar de laboratorio diligencian al inicio de cada sesión. Este proceso genera pérdida de tiempo, errores de digitación, extravío de formatos y dificultad para consultar el historial de asistencia de un estudiante o generar reportes por curso o periodo académico.
- 
-El proyecto **Sistema de Control de Asistencia en los Laboratorios** busca resolver esta problemática mediante una aplicación que permita registrar y consultar la asistencia de forma digital, rápida y confiable.
- 
+
+Actualmente, el registro de asistencia a las prácticas de laboratorio de la Universidad de Ibagué se hace de forma manual, con listas físicas o planillas de Excel que se diligencian al inicio de cada sesión. Esto genera pérdida de tiempo, errores de digitación, extravío de formatos y dificultad para consultar el historial de un estudiante o para obtener estadísticas por curso.
+
+El proyecto **Sistema de Control de Asistencia en los Laboratorios** pone el foco en **el laboratorio**: quien controla el espacio (el encargado del laboratorio, con rol de Administrador) abre una sesión, el sistema envía a cada estudiante del curso un **enlace único por correo** y el estudiante registra su asistencia con **un solo clic, sin iniciar sesión ni llenar formularios**.
+
 **¿A quién impacta?**
-- **Docentes y auxiliares de laboratorio:** quienes actualmente pasan la lista manualmente.
-- **Estudiantes:** quienes necesitan claridad y respaldo sobre su asistencia.
-- **Coordinación académica:** quien requiere reportes consolidados de asistencia.
-**Funcionalidades relevantes que tendrá el sistema:**
-- Registro de estudiantes, docentes y laboratorios.
-- Registro de sesiones de laboratorio (fecha, hora, curso, docente).
-- Toma de asistencia por sesión (presente, ausente, tarde), mediante escaneo del QR del carné estudiantil desde la vista del docente.
-- Consulta de historial de asistencia por estudiante o curso.
-- Justificación de inasistencias por parte del estudiante, con aprobación docente.
-- Alertas automáticas por bajo porcentaje de asistencia, tanto para el estudiante como para coordinación.
-- Generación de reportes de asistencia.
+- **Encargado del laboratorio (Administrador):** deja de pasar lista y puede ver en vivo quién marcó asistencia.
+- **Estudiantes:** marcan su asistencia fácilmente y quedan con un registro confiable.
+- **Docentes:** consultan reportes y estadísticas de asistencia de sus cursos.
+- **Coordinación académica:** recibe alertas y resúmenes de los estudiantes en riesgo.
+
+**Cómo funciona el sistema**
+- Solo **Administradores y Docentes inician sesión**, con su cuenta de Google. El **estudiante no tiene cuenta**: el enlace del correo es su credencial.
+- El administrador crea una sesión (curso, laboratorio, fecha y hora) y envía los enlaces. Cada enlace tiene un token **de un solo uso, con vencimiento**.
+- Al abrir el enlace, el sistema registra la asistencia como **PRESENTE** o **TARDE** (según la hora de la sesión) y muestra la confirmación.
+- El administrador monitorea la sesión en vivo y la cierra; quienes no marcaron quedan como **AUSENTE**.
+- Un dashboard muestra el promedio de asistencia y los estudiantes por debajo del 80 %.
+
 ---
- 
+
 ## 2. Historias de Usuario
- 
-**HU01 — Registrar asistencia**
-> Como **docente de laboratorio**, quiero **registrar la asistencia de los estudiantes al inicio de la sesión** para **llevar un control confiable sin depender de listas físicas**.
- 
+
+**HU01 — Registrar asistencia mediante enlace**
+> Como **administrador (encargado del laboratorio)**, quiero **que cada estudiante registre su propia asistencia con un clic desde un enlace enviado a su correo** para **llevar un control confiable sin listas físicas ni formularios**.
+
 *Criterios de aceptación:*
-- Dado que el docente inició una sesión de laboratorio, cuando selecciona un estudiante de la lista del curso, entonces puede marcarlo como presente, ausente o tarde.
-- El sistema debe guardar la hora exacta del registro.
-- No se debe permitir registrar asistencia dos veces para el mismo estudiante en la misma sesión.
+- Cada estudiante activo del curso recibe un enlace con un token único.
+- El estudiante registra su asistencia sin iniciar sesión.
+- La asistencia se marca como PRESENTE, o TARDE si se registra después de la tolerancia (15 minutos) desde la hora de la sesión; se guarda la hora exacta.
+- El enlace es de un solo uso y vence; si ya se usó, venció o la sesión está cerrada, el sistema lo rechaza con un mensaje claro.
+- No se permite registrar dos veces al mismo estudiante en la misma sesión.
+
 **HU02 — Consultar historial de asistencia**
-> Como **estudiante**, quiero **consultar mi historial de asistencia a los laboratorios** para **verificar que mis registros sean correctos**.
- 
+> Como **administrador o docente**, quiero **consultar el historial de asistencia de un estudiante** para **verificar que sus registros sean correctos**.
+
 *Criterios de aceptación:*
-- El estudiante puede ver la lista de sesiones a las que fue citado, con su estado de asistencia en cada una.
-- El sistema muestra el porcentaje de asistencia acumulado en el curso.
-**HU03 — Registrar una nueva sesión de laboratorio**
-> Como **docente**, quiero **crear una nueva sesión de laboratorio con fecha, hora y curso asociado** para **poder tomar asistencia en ella**.
- 
+- Se listan las sesiones del estudiante, con fecha, curso, laboratorio y estado en cada una.
+- Se muestra el porcentaje de asistencia acumulado por curso.
+
+**HU03 — Crear sesión de laboratorio y enviar los enlaces**
+> Como **administrador (encargado del laboratorio)**, quiero **crear una sesión de laboratorio con curso, laboratorio, fecha y hora, y enviar los enlaces de asistencia** para **que los estudiantes puedan registrarse**.
+
 *Criterios de aceptación:*
-- El sistema exige fecha, hora, laboratorio y curso antes de guardar la sesión.
-- No se permite crear dos sesiones con el mismo laboratorio, fecha y hora simultáneamente.
-**HU04 — Generar reporte de asistencia**
-> Como **coordinador académico**, quiero **generar un reporte de asistencia por curso y periodo** para **identificar estudiantes con baja asistencia**.
- 
+- El sistema exige curso, laboratorio, fecha y hora antes de guardar la sesión.
+- El laboratorio debe estar activo y la sesión debe caer dentro de su horario disponible.
+- No se permite crear dos sesiones abiertas con el mismo laboratorio, fecha y hora.
+- Los estudiantes activos del curso no pueden superar la capacidad del laboratorio.
+- El administrador puede monitorear la sesión en vivo y cerrarla; al cerrar, quienes no marcaron quedan como AUSENTE.
+
+**HU04 — Consultar estadísticas de asistencia**
+> Como **docente o administrador**, quiero **ver un dashboard con las estadísticas de asistencia** para **identificar estudiantes con baja asistencia**.
+
 *Criterios de aceptación:*
-- El reporte permite filtrar por curso, docente y rango de fechas.
-- El reporte puede exportarse (por ejemplo, en PDF o Excel).
+- Se muestran las sesiones realizadas, el promedio de asistencia y el total de estudiantes.
+- Se lista a los estudiantes por debajo del 80 %, con su porcentaje y sesiones asistidas sobre totales.
+- *(Siguiente entrega)* Filtros por curso, docente y fechas, y exportación a PDF o Excel.
+
 **HU05 — Gestionar estudiantes**
-> Como **administrador del sistema**, quiero **registrar, editar o eliminar estudiantes** para **mantener actualizada la base de datos académica**.
- 
+> Como **administrador del sistema**, quiero **registrar, editar, inactivar e inscribir estudiantes en cursos** para **mantener actualizada la base de datos académica**.
+
 *Criterios de aceptación:*
-- El sistema valida que el código de estudiante sea único.
+- El código de estudiante y el correo deben ser únicos.
 - No se puede eliminar un estudiante con registros de asistencia asociados (solo inactivar).
+
 **HU06 — Recibir alerta de riesgo por baja asistencia**
-> Como **estudiante**, quiero **recibir una notificación cuando mi porcentaje de asistencia se acerque al umbral mínimo (75%)** para **poder reaccionar antes de perder la materia por faltas**.
- 
+> Como **estudiante**, quiero **recibir un aviso por correo cuando mi porcentaje de asistencia se acerque al umbral mínimo (75 %)** para **reaccionar antes de perder la materia por faltas**.
+
 *Criterios de aceptación:*
-- El sistema calcula el porcentaje automáticamente después de cada sesión registrada.
-- Si el porcentaje cae por debajo del 80% (umbral de alerta temprana), se genera una notificación visible al estudiante (correo o dentro de la plataforma).
-- La notificación indica cuántas faltas más el estudiante puede permitirse antes de quedar en riesgo de reprobar por inasistencia.
+- El sistema calcula el porcentaje después de cada sesión cerrada.
+- Si cae por debajo del 80 %, se envía un correo al estudiante.
+- El aviso indica cuántas faltas más puede permitirse.
+
 **HU07 — Justificar una inasistencia**
-> Como **estudiante**, quiero **adjuntar un soporte (incapacidad médica, excusa académica) a una sesión donde falté** para **que mi ausencia no cuente en contra de mi porcentaje si es aprobada**.
- 
+> Como **estudiante**, quiero **adjuntar un soporte (incapacidad, excusa académica) a una sesión donde falté** para **que mi ausencia no cuente en contra de mi porcentaje si es aprobada**.
+
 *Criterios de aceptación:*
-- El estudiante puede subir un archivo (PDF/imagen) asociado a una sesión específica dentro de un plazo máximo (ej. 3 días hábiles).
-- La justificación queda en estado "pendiente" hasta que el docente o coordinación la apruebe o rechace.
-- Si se aprueba, el estado de esa sesión cambia de "ausente" a "justificado" y no afecta el cálculo de asistencia mínima.
-**HU08 — Corregir un registro de asistencia erróneo**
-> Como **docente**, quiero **poder editar el estado de asistencia de un estudiante después de cerrada la sesión** para **corregir errores de digitación sin tener que anular toda la sesión**.
- 
+- El estudiante sube un archivo (PDF o imagen) asociado a una sesión, dentro de un plazo máximo (por ejemplo, 3 días hábiles), desde un enlace seguro enviado a su correo.
+- La justificación queda "pendiente" hasta que se apruebe o rechace.
+- Si se aprueba, la asistencia pasa de AUSENTE a JUSTIFICADO y no cuenta en contra del porcentaje.
+
+**HU08 — Corregir un registro de asistencia**
+> Como **administrador (encargado del laboratorio)**, quiero **editar el estado de asistencia de un estudiante después de cerrada la sesión** para **corregir errores sin anular toda la sesión**.
+
 *Criterios de aceptación:*
-- La edición solo es posible dentro de una ventana de tiempo definida (ej. 48 horas después de cerrada la sesión).
-- Todo cambio queda registrado en un historial de auditoría (quién cambió, cuándo, de qué estado a qué estado).
-- El estudiante puede ver que su registro fue modificado (transparencia).
+- La edición solo es posible dentro de una ventana de tiempo definida (por ejemplo, 48 horas).
+- Todo cambio queda en un historial de auditoría (quién, cuándo, de qué estado a cuál).
+
 **HU09 — Configurar laboratorios y horarios disponibles**
-> Como **administrador del sistema**, quiero **registrar los laboratorios existentes con su capacidad y horarios disponibles** para **evitar que se agenden sesiones en espacios ya ocupados o inexistentes**.
- 
+> Como **administrador del sistema**, quiero **registrar los laboratorios con su capacidad y horarios disponibles** para **evitar agendar sesiones en espacios ocupados o inexistentes**.
+
 *Criterios de aceptación:*
-- El sistema valida que no se cree una sesión en un laboratorio fuera de su horario de disponibilidad.
-- Se puede marcar un laboratorio como "en mantenimiento" para bloquear temporalmente su uso.
-- El número de estudiantes citados no puede superar la capacidad registrada del laboratorio.
+- No se puede crear una sesión fuera del horario de disponibilidad del laboratorio.
+- Un laboratorio puede ponerse "en mantenimiento" para bloquear su uso, y volver a activarse.
+- El número de estudiantes del curso no puede superar la capacidad del laboratorio.
+
 **HU10 — Recibir alertas automáticas de estudiantes en riesgo**
-> Como **coordinador académico**, quiero **recibir un resumen automático (semanal o mensual) de estudiantes por debajo del umbral de asistencia** para **intervenir a tiempo sin tener que generar el reporte manualmente cada vez**.
- 
+> Como **coordinador académico**, quiero **recibir por correo un resumen automático (semanal o mensual) de los estudiantes por debajo del umbral de asistencia** para **intervenir a tiempo sin generar el reporte manualmente**.
+
 *Criterios de aceptación:*
-- El sistema envía el resumen sin que el coordinador tenga que solicitarlo cada vez.
+- El sistema envía el resumen sin que el coordinador lo solicite.
 - El resumen incluye estudiante, curso, docente y porcentaje actual.
-- Se puede configurar la frecuencia del envío (semanal/mensual) y el umbral que dispara la inclusión en el resumen.
+- Se puede configurar la frecuencia del envío y el umbral.
+
+### Estado de las historias de usuario
+
+| HU | Estado | Observación |
+|---|---|---|
+| HU01 | ✅ Implementada | Envío por correo, token de un solo uso, confirmación |
+| HU02 | 🟡 En curso | Endpoint listo; pantalla de historial en desarrollo |
+| HU03 | ✅ Implementada | Crear sesión, enviar enlaces, monitoreo en vivo y cierre |
+| HU04 | 🟡 Parcial | Dashboard y estudiantes en riesgo; filtros y exportación pendientes |
+| HU05 | 🟡 En curso | CRUD de estudiantes en desarrollo |
+| HU06 | ⏳ Siguiente entrega | |
+| HU07 | ⏳ Siguiente entrega | Entidad modelada |
+| HU08 | ⏳ Siguiente entrega | Entidad de auditoría modelada |
+| HU09 | ✅ Implementada | CRUD de laboratorios, pantalla y validación de capacidad |
+| HU10 | ⏳ Siguiente entrega | |
+
 ---
- 
+
 ## 3. Requerimientos No Funcionales
- 
-Clasificados por atributo de calidad (ISO/IEC 25010) y ordenados por prioridad:
- 
+
+Clasificados por atributo de calidad (ISO/IEC 25010):
+
 | # | Requerimiento no funcional | Atributo de calidad | Prioridad |
-|---|------------------------------|----------------------|-----------|
+|---|---|---|---|
 | RNF01 | El sistema debe responder a consultas de asistencia en menos de 2 segundos | Eficiencia / Rendimiento | Alta |
 | RNF02 | Los datos de asistencia no deben perderse ante fallos del sistema (respaldo periódico) | Fiabilidad | Alta |
-| RNF03 | Solo usuarios autenticados (docentes, administradores) pueden registrar asistencia | Seguridad | Alta |
-| RNF04 | La interfaz debe ser comprensible para un docente sin conocimientos técnicos, sin necesidad de capacitación extensa | Usabilidad | Media |
-| RNF05 | El sistema debe poder soportar el crecimiento en número de estudiantes y laboratorios sin degradar el rendimiento | Escalabilidad | Media |
-| RNF06 | El código debe estar modularizado para facilitar el mantenimiento y la incorporación de nuevas funcionalidades | Mantenibilidad | Media |
+| RNF03 | Solo los usuarios autenticados con Google y registrados como Administrador o Docente pueden acceder al panel | Seguridad | Alta |
+| RNF04 | La interfaz debe ser comprensible para un encargado de laboratorio sin conocimientos técnicos | Usabilidad | Media |
+| RNF05 | El sistema debe soportar el crecimiento en estudiantes y laboratorios sin degradar el rendimiento | Escalabilidad | Media |
+| RNF06 | El código debe estar modularizado por capas (controlador, servicio, repositorio) para facilitar el mantenimiento | Mantenibilidad | Media |
 | RNF07 | El sistema debe ser compatible con navegadores modernos (Chrome, Firefox, Edge) | Portabilidad | Baja |
 | RNF08 | Toda edición a un registro de asistencia ya guardado debe quedar auditada (usuario, fecha, valor anterior y nuevo) | Trazabilidad / Seguridad | Alta |
- 
+| RNF09 | Los enlaces de asistencia deben ser de un solo uso, con vencimiento, y rechazarse si la sesión está cerrada | Seguridad | Alta |
+
 ---
- 
+
 ## 4. Diseño
- 
+
 ### 4.1 User Flow
- 
-Recorrido principal cubriendo los 4 roles del sistema (docente, estudiante, administrador y el cálculo automático de porcentaje): inicio de sesión → validación de credenciales → panel según rol → acción específica de cada rol → fin. Diagrama ya elaborado en draw.io.
- 
+Recorrido de los dos tipos de usuario: el estudiante que registra su asistencia con el enlace del correo (sin iniciar sesión) y el administrador o docente que ingresa con Google. Ver la página [Diagrama de user flow](Diagrama-de-user-flow).
+
 ### 4.2 Mock-ups
-Pantallas clave a prototipar (prototipo navegable en HTML, en desarrollo en VS Code):
-- Pantalla de inicio de sesión (login).
-- Pantalla de selección de curso y sesión de laboratorio.
-- Pantalla de toma de asistencia (lista de estudiantes con checkboxes/estados).
-- Pantalla de historial de asistencia del estudiante.
-- Pantalla de generación de reportes.
-- Pantalla de justificación de inasistencias (HU07) — pendiente de agregar al prototipo.
-- [Abrir el mock-up navegable](https://jhonolivera.github.io/Control-asistencia-Labs/mockup/)
+Mock-up navegable del Avance 1 (versión inicial), diseños de referencia y capturas del prototipo actual. Ver la página [Mock-ups](Mock-ups).
+Mock-up navegable en línea: https://jhonolivera.github.io/Control-asistencia-Labs/mockup/
+
 ### 4.3 Diagramas
- 
-**Diagrama de clases:**
-- `Usuario` (id, nombre, correo) — clase base de `Estudiante`, `Docente`, `Administrador`, `Coordinador`
-- `Estudiante` (código, activo)
-- `Curso` (id, nombre, grupo)
-- `Laboratorio` (id, nombre, ubicación, capacidad, horarioDisponible, estado)
-- `Sesion` (id, fecha, hora, tema)
-- `Asistencia` (id, estado, horaRegistro)
-- `Justificacion` (id, archivoAdjunto, estado, fechaSubida)
-- `EdicionAuditoria` (id, valorAnterior, valorNuevo, fechaEdicion)
-- Relaciones: `Curso` 1..* `Sesion`, `Laboratorio` 1..* `Sesion`, `Docente` 1..* `Sesion`, `Sesion` 1..* `Asistencia`, `Estudiante` 1..* `Asistencia`, `Asistencia` 1..0..1 `Justificacion`, `Asistencia` 1..* `EdicionAuditoria`
-**Diagrama de secuencia** — "Registrar asistencia": Docente → Interfaz → Controlador → MySQL → Confirmación → Interfaz → Docente.
- 
-**Diagrama entidad-relación (ER):** mismas entidades del diagrama de clases, con llaves primarias y foráneas definidas para el modelo relacional.
- 
-*(Los diagramas de clases, ER, secuencia y el user flow ya se elaboraron en draw.io/generados como referencia; el diagrama de casos de uso no aplica para este avance según indicación del profesor.)*
- 
-### 4.4 Herramientas y tecnologías (stack definitivo)
- 
-| Herramienta/Tecnología | Uso | Justificación |
+- [Diagrama de clases](Diagrama-de-clases)
+- [Diagrama de secuencia](Diagrama-de-secuencia): creación de la sesión, envío de enlaces y registro de asistencia, con el caso de token inválido.
+- [Diagrama Entidad-Relación](Diagrama-Entidad-Relación)
+
+### 4.4 Herramientas y tecnologías
+
+| Herramienta / Tecnología | Uso | Justificación |
 |---|---|---|
-| Java + Spring Boot | Backend | Robusto para aplicaciones web académicas, buen soporte y documentación; el equipo ya lo domina de otros proyectos del semestre (CampusFlow, gestor-productos) |
-| Angular | Frontend | Framework estructurado (módulos, inyección de dependencias, TypeScript), coherente con la arquitectura de Spring Boot y ya conocido por el equipo |
-| MySQL en la nube (Aiven, Free Tier) | Base de datos | Cumple la instrucción del profesor de no usar base de datos local; el plan gratuito de Aiven no tiene fecha de expiración |
-| Render o Railway | Despliegue backend | Soportan procesos persistentes (JVM), necesario para un servidor Spring Boot corriendo todo el tiempo |
-| Vercel o Netlify | Despliegue frontend | Despliegue automático conectado al repositorio de GitHub |
-| Git/GitHub | Control de versiones y wiki | Facilita el trabajo colaborativo y la documentación del proyecto |
-| Figma o draw.io | Mock-ups y diagramas | Herramientas gratuitas y estándar para prototipado y diagramación |
- 
+| Java + Spring Boot | Backend | Robusto para aplicaciones web académicas y ya dominado por el equipo |
+| Angular | Frontend | Framework estructurado, coherente con la arquitectura por capas del backend |
+| MySQL en la nube (Aiven) | Base de datos | Cumple la restricción de no usar base de datos local |
+| Login con Google (OAuth 2.0 + JWT) | Autenticación | Cumple la restricción de autenticación sin manejar contraseñas |
+| Gmail SMTP / API de correo | Envío de enlaces | Entrega de los enlaces de asistencia |
+| Git / GitHub (Projects, Wiki) | Control de versiones y seguimiento | Trabajo colaborativo por ramas y Pull Requests |
+| Vercel y Render | Despliegue (planeado) | Frontend estático y backend en contenedor |
+
 ---
- 
+
 ## 5. Interacción con Stakeholders
- 
-Durante esta etapa se socializaron los requerimientos preliminares con los interesados del proyecto (docente del curso en representación del cliente, y/o auxiliares de laboratorio como usuarios finales).
- 
-**Ejemplo de observaciones recogidas y ajustes derivados:**
-- Observación: "Se debe distinguir entre llegada tarde y ausencia total, no solo presente/ausente." → Ajuste: se agregó el estado "tarde" en las historias de usuario y el modelo de datos.
-- Observación: "Los reportes deben poder filtrarse por docente, no solo por curso." → Ajuste: se incluyó el filtro por docente en HU04.
-- Observación: "Debe quedar registrada la hora exacta de la asistencia para evitar disputas." → Ajuste: se añadió el campo `horaRegistro` en la entidad Asistencia.
-- Observación (perspectiva estudiante): "Si tengo una incapacidad médica, no debería contar como falta." → Ajuste: se agregó HU07 (justificación de inasistencias) con estado "justificado".
-- Observación (perspectiva estudiante): "Quiero enterarme antes de quedar en riesgo de perder la materia, no después." → Ajuste: se agregó HU06 (alerta temprana de asistencia).
+
+Durante el desarrollo se socializaron los requerimientos con el profesor (cliente del proyecto) y con el equipo, y se registraron los siguientes ajustes:
+
+| Observación | Ajuste |
+|---|---|
+| Se debe distinguir entre llegada tarde y ausencia total | Se agregó el estado "tarde" en las HU y en el modelo de datos |
+| Debe quedar registrada la hora exacta de la asistencia | Se agregó el campo `horaRegistro` en la entidad Asistencia |
+| Si hay una incapacidad médica, no debería contar como falta | Se agregó HU07 (justificación de inasistencias) |
+| Quiero enterarme antes de quedar en riesgo de perder la materia | Se agregó HU06 (alerta temprana) |
+| **Profesor:** el foco del sistema debe ser el laboratorio, no el docente | Se reorientó el contexto y las HU01, HU03 y HU08 al rol de Administrador (encargado del laboratorio) |
+| **Profesor:** que el estudiante reciba un enlace por correo y con un clic quede registrada su asistencia, sin llenar nada | Se implementó el registro por enlace con token de un solo uso (HU01, RNF09) |
+
 ---
- 
-## 6. Sustentación
- 
-- **Presentación formal del avance:** exposición del contexto, historias de usuario, diseño y decisiones tomadas ante el docente y los compañeros.
-- **Defensa de decisiones:** justificación de por qué se eligieron ciertas tecnologías, por qué se priorizaron ciertos requerimientos no funcionales, y cómo el diseño responde a las necesidades identificadas.
-- **Capacidad de respuesta:** disposición a recibir observaciones durante la sustentación y explicar cómo se incorporarán en el siguiente avance.
+
+## 6. Corrección de pendientes del Avance 1
+
+| Observación del profesor | Corrección |
+|---|---|
+| Faltó el diagrama entidad-relación | Elaborado: [Diagrama Entidad-Relación](Diagrama-Entidad-Relación) |
+| El diagrama de secuencia no era un diagrama de secuencia | Rehecho con líneas de vida, barras de activación y fragmento `alt`: [Diagrama de secuencia](Diagrama-de-secuencia) |
+| Los mock-ups no se entregaron | Publicados en la página [Mock-ups](Mock-ups), junto con una versión navegable |
+| Falla en el entendimiento del problema: el foco debe ser el laboratorio | Contexto y historias de usuario reescritos con el Administrador como actor principal |
+| Las HU se desvían por no tener bien el problema | HU01, HU03 y HU08 reescritas; diagramas de clases y user flow actualizados |
+| En la sustentación se leyó todo y no se respondieron las preguntas | Cada integrante presenta la parte que implementó y debe poder explicarla |
+
 ---
- 
-## 7. Entregables
- 
-- **Link a página Wiki** (en GitHub, siguiendo el formato de ejemplo indicado) con todo el contenido anterior organizado por secciones.
-- **Diapositivas para sustentar**, con un resumen visual del contexto, historias de usuario clave, diagramas y decisiones de diseño.
+
+## 7. Calidad
+
+- **Gestión de la configuración del software (GCS):** documento en PDF entregado por separado.
+- **Gestión de riesgos:** ver la página [Gestión de Riesgos](Gestion-de-Riesgos).
+- **Seguimiento de tareas:** tablero de GitHub Projects con las historias de usuario y su estado.
