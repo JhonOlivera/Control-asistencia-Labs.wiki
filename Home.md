@@ -3,6 +3,18 @@
 
 ---
 
+## Documentación
+
+- [[Arquitectura]]
+- [[Gestión de Riesgos|Gestión-de-Riesgos]]
+- [[Gestión de la Configuración|Gestión-de-la-Configuración]]
+- [[Diagrama Entidad-Relación|Diagrama-Entidad‐Relación]]
+- [[Diagrama de Secuencia|Diagrama-de-Secuencia]]
+- [[Diagrama de clases|Diagrama-de-clases]]
+- [[Diagrama de user flow|Diagrama-de-user-flow]]
+
+---
+
 ## 1. Contexto del Trabajo
 
 El problema que resuelve este proyecto es del **laboratorio**, no del docente: cada laboratorio necesita saber con certeza quién asistió a cada una de sus sesiones. Hoy ese registro se hace de forma manual, con listas físicas o planillas de Excel que el encargado del laboratorio diligencia al inicio de cada sesión. Esto genera pérdida de tiempo, errores de digitación, extravío de formatos y dificultad para consultar el historial de asistencia de un estudiante o generar reportes por curso o periodo académico.
@@ -25,16 +37,19 @@ El proyecto **Sistema de Control de Asistencia en los Laboratorios** resuelve es
 *Implementadas:*
 - Inicio de sesión con Google para administradores y docentes.
 - Registro y gestión de estudiantes y laboratorios.
+- Importación de estudiantes desde CSV/Excel.
+- Gestión de grupos y horario recurrente por grupo.
 - Apertura y cierre de sesiones de laboratorio (fecha, hora, curso, laboratorio), validando horario, disponibilidad, sesiones duplicadas y capacidad.
+- Sesiones separadas en activas e inactivas, y eliminación de sesiones cerradas.
 - Envío automático de enlaces de asistencia por correo a los estudiantes activos del curso.
 - Registro de asistencia (presente o tarde) mediante el enlace, sin inicio de sesión del estudiante.
+- Consulta de asistencia por fecha y exportación de participantes a CSV.
 - Dashboard con resumen de asistencia y estudiantes en riesgo.
 
 *Previstas (siguientes iteraciones):*
-- Corrección de registros de asistencia con auditoría.
-- Justificación de inasistencias.
-- Reportes con filtros y exportación; reportes diferenciados por docente y coordinador.
-- Alertas automáticas por bajo porcentaje de asistencia, para el estudiante y para coordinación.
+- Corrección de registros de asistencia con auditoría (HU08).
+- Justificación de inasistencias (HU07).
+- Alertas automáticas por bajo porcentaje de asistencia (HU06).
 
 ---
 
@@ -48,17 +63,16 @@ El proyecto **Sistema de Control de Asistencia en los Laboratorios** resuelve es
 - El sistema guarda la hora exacta del registro.
 - No se permite registrar asistencia dos veces para el mismo estudiante en la misma sesión (el enlace solo se puede usar una vez).
 
-*Estado: **Parcial*** — el registro automático de presente/tarde vía enlace ya funciona; falta que el administrador pueda marcar manualmente a un estudiante que no usó el enlace y corregir registros ya guardados (ver HU08).
+*Estado: **Cumple.***
 
-**HU02 — Consultar historial de asistencia**
-> Como **estudiante**, quiero **confirmar que mi asistencia a una sesión quedó registrada correctamente al usar el enlace, y más adelante poder ver mi historial completo** para **verificar que mis registros sean correctos**.
+**HU02 — Consultar asistencia por fecha**
+> Como **administrador del laboratorio**, quiero **consultar quién asistió al laboratorio en una fecha dada**, para **revisar la asistencia de cada sesión de ese día**.
 
 *Criterios de aceptación:*
 - Al hacer clic en el enlace, el estudiante ve una confirmación con el estado registrado (presente o tarde) para esa sesión.
-- El administrador puede consultar el historial de asistencia de cada estudiante desde el panel.
-- Pendiente: el estudiante todavía no puede consultar el historial de todas sus sesiones ni el porcentaje de asistencia acumulado, porque no inicia sesión en el sistema.
+- El administrador puede consultar la asistencia por fecha desde el Dashboard y ver los participantes de cada sesión.
 
-*Estado: **Parcial*** — implementadas la confirmación puntual por sesión y la consulta de historial por parte del administrador; la consulta directa por el estudiante está pendiente.
+*Estado: **Cumple*** — consulta por fecha en el Dashboard y participantes por sesión.
 
 **HU03 — Registrar una nueva sesión de laboratorio**
 > Como **administrador del laboratorio**, quiero **abrir una nueva sesión con fecha, hora, curso y laboratorio asociado, dentro del horario disponible del laboratorio,** para **poder convocar a los estudiantes y luego registrar su asistencia**.
@@ -71,15 +85,14 @@ El proyecto **Sistema de Control de Asistencia en los Laboratorios** resuelve es
 
 *Estado: **Cumple.***
 
-**HU04 — Generar reporte de asistencia**
-> Como **docente o coordinador académico**, quiero **consultar un reporte de asistencia por curso** para **identificar estudiantes con baja asistencia**.
+**HU04 — Exportar asistentes de una sesión**
+> Como **administrador del laboratorio**, quiero **descargar la lista de asistentes de una sesión en CSV**, para **llevar el registro fuera del sistema**.
 
 *Criterios de aceptación:*
 - El reporte permite identificar estudiantes con bajo porcentaje de asistencia (implementado como resumen y lista "en riesgo" en el dashboard).
-- Previsto: reportes diferenciados por docente (sus propios cursos) y por coordinador (consolidado entre cursos y laboratorios).
-- Previsto: filtrado por rango de fechas y exportación (PDF/Excel).
+- El administrador puede descargar la lista de asistentes de una sesión en formato CSV.
 
-*Estado: **Parcial*** — existe un reporte global sin diferenciación por rol, filtros avanzados ni exportación.
+*Estado: **Cumple.***
 
 **HU05 — Gestionar estudiantes**
 > Como **administrador del laboratorio**, quiero **registrar, editar o inactivar estudiantes** para **mantener actualizada la base de datos académica**.
@@ -98,7 +111,7 @@ El proyecto **Sistema de Control de Asistencia en los Laboratorios** resuelve es
 - El sistema calcula el porcentaje de asistencia a partir de los registros de presente/tarde de cada sesión.
 - Pendiente: el envío automático de la notificación (correo o dentro de la plataforma) al estudiante y a coordinación todavía no está implementado.
 
-*Estado: **Parcial*** — el cálculo existe como base para el dashboard; la alerta automática está pendiente.
+*Estado: **Mejora futura*** — el cálculo existe como base para el dashboard; la alerta automática está pendiente.
 
 **HU07 — Justificar una inasistencia**
 > Como **estudiante**, quiero **adjuntar un soporte (incapacidad médica, excusa académica) a una sesión donde falté** para **que mi ausencia no cuente en contra de mi porcentaje si es aprobada**.
@@ -108,7 +121,7 @@ El proyecto **Sistema de Control de Asistencia en los Laboratorios** resuelve es
 - La justificación queda en estado "pendiente" hasta que el administrador o coordinación la apruebe o rechace.
 - Si se aprueba, el estado de esa sesión cambia de "ausente" a "justificado" y no afecta el cálculo de asistencia mínima.
 
-*Estado: **Pendiente / fuera de alcance de este avance.***
+*Estado: **Mejora futura.***
 
 **HU08 — Corregir un registro de asistencia erróneo**
 > Como **administrador del laboratorio**, quiero **poder editar el estado de asistencia de un estudiante después de cerrada la sesión** para **corregir errores sin tener que anular toda la sesión**.
@@ -118,7 +131,7 @@ El proyecto **Sistema de Control de Asistencia en los Laboratorios** resuelve es
 - Todo cambio queda registrado en un historial de auditoría (quién cambió, cuándo, de qué estado a qué estado).
 - El estudiante puede ver que su registro fue modificado (transparencia).
 
-*Estado: **Pendiente / fuera de alcance de este avance.***
+*Estado: **Mejora futura.***
 
 **HU09 — Configurar laboratorios y horarios disponibles**
 > Como **administrador del laboratorio**, quiero **registrar los laboratorios existentes con su capacidad y horario disponible** para **evitar que se agenden sesiones en espacios ya ocupados, inexistentes o fuera de horario**.
@@ -130,15 +143,28 @@ El proyecto **Sistema de Control de Asistencia en los Laboratorios** resuelve es
 
 *Estado: **Cumple.***
 
-**HU10 — Recibir alertas automáticas de estudiantes en riesgo**
-> Como **coordinador académico**, quiero **recibir un resumen automático (semanal o mensual) de estudiantes por debajo del umbral de asistencia** para **intervenir a tiempo sin tener que generar el reporte manualmente cada vez**.
+**HU10 y HU13 — Retiradas del alcance**
+> HU10 y HU13 se retiraron del alcance por decisión del equipo: HU10 duplicaba HU06 y HU13 (apertura y cierre automáticos de sesiones) era una automatización fuera de lo esencial.
 
-*Criterios de aceptación:*
-- El sistema envía el resumen sin que el coordinador tenga que solicitarlo cada vez.
-- El resumen incluye estudiante, curso, laboratorio y porcentaje actual.
-- Se puede configurar la frecuencia del envío (semanal/mensual) y el umbral que dispara la inclusión en el resumen.
+**HU11 — Importar grupos desde Excel o CSV**
+> Importación de estudiantes y grupos a partir de un archivo Excel o CSV ([issue #42](https://github.com/JhonOlivera/Control-asistencia-Labs/issues/42)).
 
-*Estado: **Pendiente / fuera de alcance de este avance.***
+*Estado: **Cumple.***
+
+**HU12 — Definir el horario recurrente de un grupo**
+> Configuración del horario recurrente (día y hora) de un grupo para sus sesiones de laboratorio ([issue #43](https://github.com/JhonOlivera/Control-asistencia-Labs/issues/43)).
+
+*Estado: **Cumple.***
+
+**HU14 — Ver las sesiones separadas en activas e inactivas**
+> Listado de sesiones de laboratorio separado entre activas e inactivas ([issue #45](https://github.com/JhonOlivera/Control-asistencia-Labs/issues/45)).
+
+*Estado: **Cumple.***
+
+**HU15 — Gestionar grupos**
+> Registro, edición y consulta de grupos (issue: por confirmar).
+
+*Estado: **Cumple.***
 
 ---
 
@@ -205,12 +231,14 @@ Pantallas previstas pero no implementadas: justificación de inasistencias (HU07
 
 | Herramienta/Tecnología | Uso | Justificación |
 |---|---|---|
-| Java 25 + Spring Boot | Backend | Robusto para aplicaciones web académicas, buen soporte y documentación; el equipo ya lo domina de otros proyectos del semestre |
-| Angular | Frontend | Framework estructurado (componentes standalone, TypeScript), coherente con la arquitectura de Spring Boot |
-| MySQL en la nube (Aiven, Free Tier) | Base de datos | Cumple la instrucción del profesor de no usar base de datos local |
+| Java 25 + Spring Boot 4.1 | Backend | Robusto para aplicaciones web académicas, buen soporte y documentación; el equipo ya lo domina de otros proyectos del semestre |
+| Angular 22 | Frontend | Framework estructurado (componentes standalone, TypeScript), coherente con la arquitectura de Spring Boot |
+| MySQL 8.4 en la nube (Aiven, Free Tier) | Base de datos | Cumple la instrucción del profesor de no usar base de datos local |
 | Render (Docker) | Despliegue del backend | Soporta procesos persistentes (JVM), necesario para un servidor Spring Boot |
 | Vercel | Despliegue del frontend | Despliegue automático conectado al repositorio de GitHub |
 | Google OAuth2 + JWT | Autenticación | Inicio de sesión con Google para administradores y docentes |
+| Brevo (API) | Envío de correos en producción | El puerto SMTP está restringido en el hosting gratuito; el SMTP de Gmail queda solo como respaldo para el entorno local |
+| TZ=America/Bogota | Zona horaria | Zona horaria fija para que la hora de registro no dependa del servidor |
 | Git/GitHub | Control de versiones, wiki y gestión del proyecto | Flujo colaborativo con ramas, PR y revisión |
 | draw.io | Diagramas | Herramienta gratuita y estándar para diagramación |
 
@@ -259,7 +287,7 @@ Contexto original planteado en el Avance 1, conservado aquí como referencia his
 
 ---
 
-## 9. Estado del prototipo (Avance 2)
+## 9. Estado del producto final
 
 **Autenticación:** login con Google implementado para administradores y docentes (OAuth2 + JWT); los estudiantes no inician sesión — confirman su asistencia por el enlace que reciben por correo.
 
@@ -274,13 +302,15 @@ Contexto original planteado en el Avance 1, conservado aquí como referencia his
 - Dashboard.
 - Laboratorios.
 - Estudiantes.
+- Grupos.
+- Horarios.
+- Importar estudiantes.
 - Confirmación pública de asistencia.
 - Modo claro/oscuro, con diseño responsive.
 
-**Avance estimado:** ≈50% de las historias de usuario (3 completas, 4 parciales, 3 pendientes; ver el estado detallado de cada una en la sección 2).
-
 **Limitaciones conocidas:**
-- La matrícula de estudiantes en cursos se carga por datos iniciales (seed); todavía no hay una pantalla para matricular estudiantes en cursos (siguiente iteración).
-- No hay diferenciación de permisos por rol: cualquier usuario autenticado (administrador o docente) accede a las mismas pantallas. El rol Coordinador aún no tiene inicio de sesión.
-- No hay envío automático de alertas por bajo porcentaje de asistencia (HU06 y HU10 pendientes en ese punto).
-- El envío de correos funciona en el entorno local; en el servidor gratuito de producción el puerto SMTP está restringido, por lo que se evalúa un proveedor de correo por API HTTPS.
+- Administrador y Docente comparten los mismos permisos (el control por rol queda como mejora futura).
+- Los correos a cuentas @estudiantesunibague.edu.co pueden no llegar por filtrado de la universidad; con correos personales funciona.
+- El servidor gratuito de Render se duerme tras unos 15 minutos y el primer arranque tarda cerca de 90 segundos.
+- El plan gratuito de MySQL en Aiven se retira el 21 de diciembre de 2026.
+- No se pueden quitar estudiantes de un grupo desde la interfaz.

@@ -1,6 +1,8 @@
 # Gestión de la Configuración del Software (GCS / SCM)
  
-Cómo el equipo identifica, versiona, cambia y entrega los elementos del **Sistema de Control de Asistencia en los Laboratorios**. Aplica al repositorio de código, a la Wiki y al despliegue.
+Cómo el equipo identifica, versiona, cambia y entrega los elementos del **Sistema de Control de Asistencia en los Laboratorios**. Aplica al repositorio de código, a la Wiki y al despliegue. Ver también la página de [[Arquitectura]].
+
+Stack: Spring Boot 4.1 / Java 25 (backend), Angular 22 (frontend), MySQL 8.4 (Aiven).
  
 ## 1. Elementos de configuración
  
@@ -61,7 +63,7 @@ Todo cambio sigue el mismo ciclo:
 | Local | IntelliJ (`localhost:8080`) | `npm start` (`localhost:4200`) | MySQL local |
 | Producción | Render (contenedor Docker) | Vercel | MySQL en Aiven |
  
-- Ninguna credencial se guarda en el repositorio: el código solo lee variables de entorno (`DB_HOST`, `DB_PASSWORD`, `MAIL_PASSWORD`, `GOOGLE_CLIENT_SECRET`, `JWT_SECRET`, `FRONTEND_URL`, entre otras).
+- Ninguna credencial se guarda en el repositorio: el código solo lee variables de entorno (`DB_HOST`, `DB_PASSWORD`, `MAIL_PASSWORD`, `GOOGLE_CLIENT_SECRET`, `JWT_SECRET`, `FRONTEND_URL`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`, `TZ` (America/Bogota), entre otras).
 - `.gitignore` excluye archivos de entorno y artefactos de compilación.
 - La URL del frontend permitida en CORS y en el redireccionamiento del login se configura por variable (`FRONTEND_URL`), sin cambiar el código entre entornos.
 ## 7. Entrega y despliegue

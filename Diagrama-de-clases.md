@@ -1,1 +1,3 @@
 <img width="1252" height="1198" alt="diagrama-clases-control-asistencia-v2 drawio" src="https://github.com/user-attachments/assets/fa1d406d-ac78-419a-8033-0c1818247da8" />
+
+> **Nota de actualización (versión final).** Este diagrama corresponde al diseño de los avances. En la versión final los roles implementados son Administrador y Docente (la clase Coordinador no se implementó). Las clases Justificacion y EdicionAuditoria, y los métodos corregirAsistencia y recibirAlertas, corresponden a HU06, HU07 y HU08, que quedaron como mejoras futuras. La versión final agrega la gestión de horarios recurrentes de los grupos y el cierre de sesión de laboratorio. Ver la página [[Arquitectura]].
